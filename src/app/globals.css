@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #150f45;
+  --color-paper: #f3f5fb;
+  --color-mist: #e4e8f6;
+  --color-muted: #504c7a;
+  --color-cobalt: #2f3cff;
+  --color-magenta: #c81e74;
+  --color-amber: #ffb020;
+  --color-teal: #00b8a0;
+  --color-violet: #6a38f0;
+}
+
+@theme inline {
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-head), var(--font-body), ui-sans-serif, sans-serif;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { background: var(--color-paper); color: var(--color-ink); overflow-x: clip; }
+  h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; }
+  p { text-wrap: pretty; }
+  :focus-visible { outline: 3px solid var(--color-amber); outline-offset: 3px; border-radius: 4px; }
+  ::selection { background: var(--color-amber); color: var(--color-ink); }
+}
+
+@layer components {
+  .shell { width: 100%; max-width: 84rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 3rem); }
+  .section { padding-block: clamp(4.5rem, 10vw, 9rem); }
+  .h-hero { font-size: clamp(2.75rem, min(6.4vw, 8.6vh), 5.75rem); line-height: 1.3; font-weight: 700; }
+  .h-page { font-size: clamp(2.6rem, 6.5vw, 5.75rem); line-height: 1.3; font-weight: 700; }
+  .h-section { font-size: clamp(2.1rem, 4.5vw, 4rem); line-height: 1.35; font-weight: 700; }
+  .lead { font-size: clamp(1.1rem, 1.6vw, 1.35rem); line-height: 1.85; max-width: 36rem; }
+  .spectrum { background: linear-gradient(270deg, var(--color-amber), var(--color-magenta), var(--color-violet), var(--color-cobalt), var(--color-teal)); }
+  .prose-legal h2 { font-size: 1.6rem; font-weight: 700; margin: 2.5rem 0 0.75rem; }
+  .prose-legal p, .prose-legal li { line-height: 1.75; color: var(--color-muted); }
+  .prose-legal ul { list-style: disc; padding-inline-start: 1.25rem; margin-top: 0.75rem; }
+  .field { width: 100%; border: 1.5px solid #b9bedb; background: #fff; border-radius: 0.75rem; padding: 0.85rem 1rem; font-size: 1rem; }
+  .field[aria-invalid="true"] { border-color: var(--color-magenta); }
+}
+
+/* Reduced motion: show everything in its final state. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  [data-reveal] { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+
+.drift { animation: drift 9s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: translateY(-14px) rotate(-6deg); } to { transform: translateY(16px) rotate(8deg); } }
+@media (prefers-reduced-motion: reduce) { .drift { animation: none; } }
