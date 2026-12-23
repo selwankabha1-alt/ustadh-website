@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+// يمنع Zod من تجربة eval التي تحظرها سياسة أمان المحتوى.
+z.config({ jitless: true });
+
 export const modes = ["لم أقرر بعد", "حضوري", "أونلاين مباشر", "مسجّل"] as const;
 
 export const contactSchema = z.object({

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { site } from "@/config/site";
+import { courses } from "@/content/courses";
 import { contactSchema, type ContactInput } from "@/lib/contact-schema";
 
 const reply = (status: number, error?: string) => NextResponse.json(error ? { error } : { ok: true }, { status });
@@ -7,7 +8,6 @@ const reply = (status: number, error?: string) => NextResponse.json(error ? { er
 /**
  * Delivers the enquiry through whichever provider is configured (see .env.example).
  * Returns null when none is configured.
- * Note: add rate limiting at your host or CDN before going live.
  */
 async function deliver(data: Omit<ContactInput, "website" | "consent">): Promise<boolean | null> {
   const { RESEND_API_KEY, CONTACT_TO, CONTACT_FROM, CONTACT_WEBHOOK_URL } = process.env;
@@ -37,7 +37,32 @@ async function deliver(data: Omit<ContactInput, "website" | "consent">): Promise
   return null;
 }
 
+// حدّ تقريبي للمحاولات: محفوظ في ذاكرة كل نسخة من الخادم. للحدّ الصارم استخدم جدار Vercel الناري.
+const WINDOW_MS = 10 * 60 * 1000;
+const MAX_PER_WINDOW = 5;
+const hits = new Map<string, number[]>();
+
+function tooMany(ip: string) {
+  const now = Date.now();
+  if (hits.size > 5000) hits.clear();
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
+  recent.push(now);
+  hits.set(ip, recent);
+  return recent.length > MAX_PER_WINDOW;
+}
+
+/** يرفض الطلبات التي يرسلها المتصفح من موقع آخر. */
+function foreignOrigin(request: Request) {
+  const origin = request.headers.get("origin");
+  if (!origin) return false;
+  return URL.parse(origin)?.host !== request.headers.get("host");
+}
+
 export async function POST(request: Request) {
+  if (foreignOrigin(request)) return reply(403, "الطلب مرفوض.");
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  if (tooMany(ip)) return reply(429, "محاولات كثيرة. انتظر عشر دقائق ثم حاول مرة أخرى.");
+
   const raw = await request.text();
   if (raw.length > 20_000) return reply(413, "الرسالة كبيرة جداً.");
 
@@ -49,10 +74,14 @@ export async function POST(request: Request) {
   }
 
   const parsed = contactSchema.safeParse(body);
-  if (!parsed.success) return reply(400, parsed.error.issues[0]?.message ?? "تحقق من النموذج وحاول مرة أخرى.");
+  if (!parsed.success) {
+    const message = parsed.error.issues[0]?.message;
+    return reply(400, message && !message.startsWith("Invalid") ? message : "تحقق من النموذج وحاول مرة أخرى.");
+  }
 
   const { website, consent: _consent, ...data } = parsed.data;
   if (website) return reply(200); // bot filled the hidden field: accept and drop
+  if (data.course !== "other" && !courses.some((c) => c.slug === data.course)) return reply(400, "اختر المادة.");
 
   try {
     const sent = await deliver(data);
