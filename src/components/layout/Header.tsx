@@ -81,12 +81,14 @@ export function Header() {
       </div>
       <AnimatePresence>
         {open && (
-          <motion.div id="mobile-menu" ref={panel} className="fixed inset-0 overflow-y-auto bg-ink px-6 pb-10 pt-28 text-white lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <motion.div id="mobile-menu" ref={panel} className="fixed inset-0 overflow-y-auto bg-[linear-gradient(160deg,#3b2a8c,#150f45_55%,#1d1a6e)] px-5 pb-10 pt-28 text-white lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <nav aria-label="قائمة الهاتف">
-              <ul>
+              <span aria-hidden className="drift bubble pointer-events-none left-4 top-32 size-20" />
+              <span aria-hidden className="drift bubble pointer-events-none bottom-24 left-16 size-10 [animation-delay:-3s]" />
+              <ul className="space-y-2">
                 {[{ href: "/", label: "الرئيسية" }, ...navLinks, { href: "/contact", label: "سجّل الآن" }].map((l, i) => (
-                  <motion.li key={l.href} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 + i * 0.04 }} className="border-b border-white/15">
-                    <Link href={l.href} onClick={() => setOpen(false)} aria-current={pathname === l.href ? "page" : undefined} className="block py-3.5 font-display text-3xl font-bold aria-[current=page]:text-amber">
+                  <motion.li key={l.href} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 + i * 0.04 }} whileTap={{ scale: 1.05 }}>
+                    <Link href={l.href} onClick={() => setOpen(false)} aria-current={pathname === l.href ? "page" : undefined} className="glass block rounded-full px-6 py-3 font-display text-2xl font-bold aria-[current=page]:text-amber">
                       {l.label}
                     </Link>
                   </motion.li>
