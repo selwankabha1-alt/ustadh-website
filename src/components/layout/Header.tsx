@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { navLinks, phoneHref, site } from "@/config/site";
+import { Dock } from "./Dock";
 import { Logo } from "./Logo";
 
 export function Header() {
@@ -53,19 +54,20 @@ export function Header() {
   return (
     <header className="fixed inset-x-0 top-0 z-50">
       <div className={`shell transition-[padding] duration-300 ${scrolled ? "pt-2" : "pt-4"}`}>
-        <div className="relative z-10 flex items-center justify-between rounded-full border border-white/15 bg-ink/85 py-2 pe-2 ps-3 sm:ps-5 text-white shadow-lg shadow-ink/20 backdrop-blur-xl">
+        <div className="relative z-10 flex items-center justify-between glass rounded-full py-2 pe-2 ps-3 text-white sm:ps-5">
           <Logo />
           <nav aria-label="القائمة الرئيسية" className="hidden lg:block">
-            <ul className="flex">
-              {navLinks.map((l) => (
-                <li key={l.href}>
-                  <Link href={l.href} aria-current={isActive(l.href) ? "page" : undefined} className="relative block px-4 py-2.5 text-[0.95rem] font-medium text-white/80 hover:text-white aria-[current=page]:text-ink">
-                    {isActive(l.href) && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-white" transition={{ type: "spring", stiffness: 380, damping: 32 }} />}
+            <Dock
+              items={navLinks.map((l) => ({
+                key: l.href,
+                node: (
+                  <Link href={l.href} aria-current={isActive(l.href) ? "page" : undefined} className="relative block rounded-full px-4 py-2.5 text-[0.95rem] font-medium text-white/90 transition-colors hover:bg-white/15 hover:text-white aria-[current=page]:text-ink">
+                    {isActive(l.href) && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-white shadow-md" transition={{ type: "spring", stiffness: 380, damping: 32 }} />}
                     <span className="relative">{l.label}</span>
                   </Link>
-                </li>
-              ))}
-            </ul>
+                ),
+              }))}
+            />
           </nav>
           <div className="flex items-center gap-2">
             <Link href="/contact" className="hidden rounded-full bg-amber px-5 py-2.5 font-semibold text-ink transition-transform hover:scale-105 sm:block">

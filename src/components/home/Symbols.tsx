@@ -10,9 +10,22 @@ const symbols = [
   ["Δ", "40%", "76%", "2.6rem", 3.5],
 ] as const;
 
+/** فقاعات زجاجية خفيفة: الموضع، القطر، تأخير الحركة. */
+const bubbles = [
+  ["3%", "12%", 64, 0],
+  ["22%", "78%", 38, 3],
+  ["41%", "6%", 24, 5],
+  ["58%", "88%", 52, 1],
+  ["92%", "70%", 30, 2],
+  ["84%", "9%", 20, 4],
+] as const;
+
 export function Symbols() {
   return (
     <div aria-hidden dir="ltr" className="pointer-events-none absolute inset-0 hidden select-none md:block">
+      {bubbles.map(([left, top, size, delay]) => (
+        <span key={left} className="drift bubble" style={{ left, top, width: size, height: size, animationDelay: `-${delay}s` }} />
+      ))}
       {symbols.map(([s, left, top, size, delay]) => (
         <span key={s} className="drift absolute font-display text-white/10" style={{ left, top, fontSize: size, animationDelay: `-${delay}s` }}>{s}</span>
       ))}

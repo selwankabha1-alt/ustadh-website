@@ -51,3 +51,17 @@
 .drift { animation: drift 9s ease-in-out infinite alternate; }
 @keyframes drift { from { transform: translateY(-14px) rotate(-6deg); } to { transform: translateY(16px) rotate(8deg); } }
 @media (prefers-reduced-motion: reduce) { .drift { animation: none; } }
+
+/* الشريط الزجاجي */
+.glass {
+  background: linear-gradient(160deg, rgb(72 62 150 / 0.74), rgb(21 15 69 / 0.72));
+  backdrop-filter: blur(22px) saturate(1.8);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+  box-shadow: 0 24px 48px -24px rgb(21 15 69 / 0.6), inset 0 1px rgb(255 255 255 / 0.45), inset 0 -1px rgb(255 255 255 / 0.12), inset 0 0 0 1px rgb(255 255 255 / 0.16);
+}
+.bubble {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.85) 0 4%, rgb(255 255 255 / 0.16) 14%, rgb(120 130 255 / 0.1) 55%, rgb(255 255 255 / 0.22) 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+}
